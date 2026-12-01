@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freeze Frame</title>
+<style>
+  :root {
+    --bg: #15161a;
+    --fg: #e8e6e3;
+    --panel: #1d1f25;
+    --line: #33363e;
+    --muted: #9aa0a8;
+    --wood: #8a6a45;
+    --metal: #7f8a99;
+    --danger: #e0563f;
+    --good: #5bb37a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app {
+    height: 100vh;
+    height: 100dvh;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  header { flex: 0 0 auto; }
+  .row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .title { font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+  .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .badge {
+    font-variant-numeric: tabular-nums;
+    background: #22242b;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .hint {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--muted);
+    min-height: 17px;
+  }
+  #stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    display: block;
+    touch-action: none;
+    border-radius: 10px;
+    background: #101114;
+    box-shadow: 0 0 0 1px #23262d;
+    cursor: default;
+  }
+  canvas.aiming { cursor: crosshair; }
+  #dots { flex: 0 0 auto; display: flex; justify-content: center; gap: 8px; }
+  #dots button {
+    min-height: 0;
+    width: 30px; height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 12px;
+    background: #1d1f25;
+    color: var(--muted);
+  }
+  #dots button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  footer {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.3fr;
+    gap: 8px;
+  }
+  button {
+    min-height: 48px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fg);
+    background: #22242b;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 8px;
+    cursor: pointer;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  button:active { background: #2c2f38; }
+  button:disabled { opacity: .35; cursor: default; }
+  button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  footer button { font-size: 14px; }
+  #btnShoot { font-size: 13px; letter-spacing: -0.01em; }
+  #overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(9, 10, 12, .74);
+  }
+  #overlay.hidden { display: none; }
+  .card {
+    width: 100%;
+    max-width: 320px;
+    background: #1b1d23;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 20px 18px;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 20px; }
+  .card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .card button { width: 100%; }
+  .card button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+</style>
+</head>
+<body>
+<a id="backhub" href="../index.html" onclick="if(history.length>1){history.back();return false;}" style="position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:50;font:12px system-ui,sans-serif;color:#a3a1a8;text-decoration:none;padding:6px 8px;background:rgba(21,22,26,.85);border:1px solid #2e3038;border-radius:6px">&larr; All prototypes</a>
+<div id="app">
+  <header>
+    <div class="row1">
+      <span class="title">Freeze Frame</span>
+      <span class="meta">
+        <span id="lvNum">1 / 3</span>
+        <span class="badge" id="tickBadge">tick 0</span>
+      </span>
+    </div>
+    <div class="hint" id="hint"></div>
+  </header>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+  </main>
+
+  <div id="dots"></div>
+
+  <footer>
+    <button id="btnUndo">Undo</button>
+    <button id="btnReset">Reset</button>
+    <button id="btnWait">Wait</button>
+    <button id="btnShoot">📷 Shoot (1)</button>
+  </footer>
+</div>
+
+<div id="overlay" class="hidden"></div>
+
+<script src="logic.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var L = window.Logic;
+  var canvas = document.getElementById('cv');
+  var ctx = canvas.getContext('2d');
+  var stage = document.getElementById('stage');
+  var overlay = document.getElementById('overlay');
+  var hintEl = document.getElementById('hint');
+  var lvNumEl = document.getElementById('lvNum');
+  var tickEl = document.getElementById('tickBadge');
+  var dotsEl = document.getElementById('dots');
+  var btnUndo = document.getElementById('btnUndo');
+  var btnReset = document.getElementById('btnReset');
+  var btnWait = document.getElementById('btnWait');
+  var btnShoot = document.getElementById('btnShoot');
+
+  var state = L.newGame(0);
+  var history = [];
+  var shootMode = false;
+  var hover = null;
+  var anim = null;
+  var flashT0 = -1e9;
+  var overlayOn = false;
+  var cell = 40;
+
+  // ---------------------------------------------------------------- layout
+  function resize() {
+    var lv = L.LEVELS[state.level];
+    var cols = lv.grid[0].length;
+    var rows = lv.grid.length;
+    var availW = Math.min(520, stage.clientWidth || (window.innerWidth - 24));
+    var availH = stage.clientHeight || window.innerHeight;
+    cell = Math.max(12, Math.floor(Math.min(availW / cols, availH / rows)));
+    var w = cell * cols;
+    var h = cell * rows;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw(performance.now());
+  }
+
+  // ---------------------------------------------------------------- state
+  function sameState(a, b) {
+    return a.tick === b.tick && a.r === b.r && a.c === b.c &&
+      a.filmLeft === b.filmLeft && a.won === b.won && a.lost === b.lost &&
+      JSON.stringify(a.frozen) === JSON.stringify(b.frozen);
+  }
+
+  function apply(action) {
+    if (overlayOn) return;
+    var prev = state;
+    var next = L.step(prev, action);
+    if (sameState(prev, next)) return;
+
+    history.push(prev);
+    if (history.length > 200) history.shift();
+    state = next;
+
+    if (next.r !== prev.r || next.c !== prev.c) {
+      anim = { fr: prev.r, fc: prev.c, tr: next.r, tc: next.c, t0: performance.now(), dur: 120 };
+    }
+    if (next.won) showWin();
+    else if (next.lost) showLose(next.lostReason);
+    updateHud();
+  }
+
+  function undo() {
+    if (overlayOn) return;
+    if (!history.length) return;
+    state = history.pop();
+    anim = null;
+    shootMode = false;
+    hover = null;
+    updateHud();
+  }
+
+  function resetTo(li) {
+    state = L.newGame(li);
+    history = [];
+    shootMode = false;
+    hover = null;
+    anim = null;
+    flashT0 = -1e9;
+    hideOverlay();
+    updateHud();
+    resize();
+  }
+
+  function resetLevel() { resetTo(state.level); }
+
+  function shootAt(r, c) {
+    if (state.filmLeft <= 0) return;
+    flashT0 = performance.now();
+    shootMode = false;
+    hover = null;
+    canvas.classList.remove('aiming');
+    apply({ type: 'shoot', r: r, c: c });
+    updateHud();
+  }
+
+  function toggleShoot() {
+    if (overlayOn || state.filmLeft <= 0) return;
+    shootMode = !shootMode;
+    hover = null;
+    canvas.classList.toggle('aiming', shootMode);
+    updateHud();
+  }
+
+  // ---------------------------------------------------------------- hud
+  function updateHud() {
+    var lv = L.LEVELS[state.level];
+    hintEl.textContent = lv.hint;
+    lvNumEl.textContent = (state.level + 1) + ' / ' + L.LEVELS.length;
+    tickEl.textContent = 'tick ' + state.tick;
+    btnUndo.disabled = overlayOn || history.length === 0;
+    btnShoot.textContent = '📷 Shoot (' + state.filmLeft + ')';
+    btnShoot.disabled = overlayOn || state.filmLeft <= 0;
+    btnShoot.classList.toggle('on', shootMode && state.filmLeft > 0);
+    btnWait.disabled = overlayOn;
+    btnReset.disabled = overlayOn;
+
+    for (var i = 0; i < dotsEl.children.length; i++) {
+      dotsEl.children[i].classList.toggle('on', i === state.level);
+    }
+  }
+
+  function buildDots() {
+    dotsEl.innerHTML = '';
+    for (var i = 0; i < L.LEVELS.length; i++) {
+      (function (idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = String(idx + 1);
+        b.setAttribute('aria-label', 'Level ' + (idx + 1));
+        b.addEventListener('click', function () { resetTo(idx); });
+        dotsEl.appendChild(b);
+      })(i);
+    }
+  }
+
+  // ---------------------------------------------------------------- overlays
+  function hideOverlay() {
+    overlayOn = false;
+    overlay.classList.add('hidden');
+    overlay.innerHTML = '';
+  }
+
+  function showOverlay(title, sub, btnLabel, primary, cb) {
+    overlayOn = true;
+    shootMode = false;
+    canvas.classList.remove('aiming');
+    overlay.innerHTML = '';
+    var card = document.createElement('div');
+    card.className = 'card';
+    var h = document.createElement('h2');
+    h.textContent = title;
+    var p = document.createElement('p');
+    p.textContent = sub;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = btnLabel;
+    if (primary) b.className = 'primary';
+    b.addEventListener('click', cb);
+    card.appendChild(h);
+    card.appendChild(p);
+    card.appendChild(b);
+    overlay.appendChild(card);
+    overlay.classList.remove('hidden');
+    b.focus();
+    updateHud();
+    draw(performance.now());
+  }
+
+  function showWin() {
+    var last = state.level === L.LEVELS.length - 1;
+    showOverlay(
+      'Frame perfect.',
+      'Solved on tick ' + state.tick + '.',
+      last ? 'Play again' : 'Next',
+      true,
+      function () {
+        if (last) resetTo(0);
+        else resetTo(state.level + 1);
+      }
+    );
+  }
+
+  function showLose(reason) {
+    showOverlay(reason, 'Rewind and try another beat.', 'Try again', true, resetLevel);
+  }
+
+  // ---------------------------------------------------------------- input
+  var drag = null;
+
+  function cellFromEvent(e) {
+    var rect = canvas.getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    var y = e.clientY - rect.top;
+    var lv = L.LEVELS[state.level];
+    var c = Math.floor(x / cell);
+    var r = Math.floor(y / cell);
+    if (r < 0 || c < 0 || r >= lv.grid.length || c >= lv.grid[0].length) return null;
+    return { r: r, c: c };
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (overlayOn) return;
+    if (shootMode) {
+      hover = cellFromEvent(e);
+      draw(performance.now());
+      return;
+    }
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!shootMode) return;
+    hover = cellFromEvent(e);
+    draw(performance.now());
+  });
+
+  canvas.addEventListener('pointerup', function (e) {
+    if (overlayOn) return;
+    if (shootMode) {
+      var hit = cellFromEvent(e);
+      if (hit) shootAt(hit.r, hit.c);
+      return;
+    }
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    drag = null;
+    if (Math.sqrt(dx * dx + dy * dy) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) apply({ type: 'move', dir: dx > 0 ? 'right' : 'left' });
+    else apply({ type: 'move', dir: dy > 0 ? 'down' : 'up' });
+  });
+
+  canvas.addEventListener('pointercancel', function () {
+    drag = null;
+    hover = null;
+    draw(performance.now());
+  });
+
+  canvas.addEventListener('pointerleave', function () {
+    if (shootMode) {
+      hover = null;
+      draw(performance.now());
+    }
+  });
+
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    var lower = typeof k === 'string' ? k.toLowerCase() : '';
+
+    if (overlayOn) {
+      if (k === 'Enter' || k === ' ') {
+        e.preventDefault();
+        var btn = overlay.querySelector('button');
+        if (btn) btn.click();
+      }
+      return;
+    }
+
+    if (lower === 'arrowup' || lower === 'w') { e.preventDefault(); apply({ type: 'move', dir: 'up' }); }
+    else if (lower === 'arrowdown' || lower === 's') { e.preventDefault(); apply({ type: 'move', dir: 'down' }); }
+    else if (lower === 'arrowleft' || lower === 'a') { e.preventDefault(); apply({ type: 'move', dir: 'left' }); }
+    else if (lower === 'arrowright' || lower === 'd') { e.preventDefault(); apply({ type: 'move', dir: 'right' }); }
+    else if (k === ' ') { e.preventDefault(); apply({ type: 'wait' }); }
+    else if (lower === 'f') { e.preventDefault(); toggleShoot(); }
+    else if (lower === 'z') { e.preventDefault(); undo(); }
+    else if (lower === 'r') { e.preventDefault(); resetLevel(); }
+    else if (k === 'Escape') { shootMode = false; hover = null; canvas.classList.remove('aiming'); updateHud(); }
+  });
+
+  btnUndo.addEventListener('click', undo);
+  btnReset.addEventListener('click', resetLevel);
+  btnWait.addEventListener('click', function () { apply({ type: 'wait' }); });
+  btnShoot.addEventListener('click', toggleShoot);
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 80); });
+
+  // ---------------------------------------------------------------- drawing
+  function rr(x, y, w, h, r) {
+    if (ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+  }
+
+  function drawTiles(lv) {
+    for (var r = 0; r < lv.grid.length; r++) {
+      for (var c = 0; c < lv.grid[0].length; c++) {
+        var ch = lv.grid[r].charAt(c);
+        var x = c * cell, y = r * cell;
+        if (ch === '#') {
+          ctx.fillStyle = '#2a2c33';
+          ctx.fillRect(x, y, cell, cell);
+          ctx.fillStyle = 'rgba(255,255,255,.035)';
+          ctx.fillRect(x + 2, y + 2, cell - 4, Math.max(1, cell * 0.12));
+        } else if (ch === '_') {
+          ctx.fillStyle = '#0c0d10';
+          ctx.fillRect(x, y, cell, cell);
+        } else {
+          ctx.fillStyle = '#1c1e24';
+          ctx.fillRect(x, y, cell, cell);
+          ctx.strokeStyle = 'rgba(255,255,255,.035)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
+        }
+      }
+    }
+  }
+
+  function drawExit(lv) {
+    for (var r = 0; r < lv.grid.length; r++) {
+      var c = lv.grid[r].indexOf('E');
+      if (c < 0) continue;
+      var x = c * cell, y = r * cell;
+      ctx.fillStyle = 'rgba(91,179,122,.16)';
+      rr(x + cell * 0.12, y + cell * 0.12, cell * 0.76, cell * 0.76, cell * 0.18);
+      ctx.fill();
+      ctx.strokeStyle = '#5bb37a';
+      ctx.lineWidth = Math.max(2, cell * 0.07);
+      rr(x + cell * 0.2, y + cell * 0.2, cell * 0.6, cell * 0.6, cell * 0.14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + cell * 0.4, y + cell * 0.5);
+      ctx.lineTo(x + cell * 0.62, y + cell * 0.5);
+      ctx.stroke();
+    }
+  }
+
+  function drawSight(lv, list) {
+    ctx.fillStyle = 'rgba(224,86,63,.14)';
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i][0], c = list[i][1];
+      if (r < 0 || c < 0 || r >= lv.grid.length || c >= lv.grid[0].length) continue;
+      ctx.fillRect(c * cell, r * cell, cell, cell);
+    }
+  }
+
+  function plank(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+    ctx.strokeStyle = 'rgba(0,0,0,.35)';
+    ctx.lineWidth = 1;
+    for (var i = 1; i <= 2; i++) {
+      var yy = y + (cell * i) / 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 2, yy);
+      ctx.lineTo(x + cell - 2, yy);
+      ctx.stroke();
+    }
+  }
+
+  function drawBridgeCells(cells, lowered, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (var i = 0; i < cells.length; i++) {
+      var x = cells[i][1] * cell, y = cells[i][0] * cell;
+      if (lowered) {
+        plank(x, y, color);
+      } else {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(x + 2.5, y + 2.5, cell - 5, cell - 5);
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPlatformCells(cells, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (var i = 0; i < cells.length; i++) {
+      var x = cells[i][1] * cell, y = cells[i][0] * cell;
+      ctx.fillStyle = color;
+      rr(x + cell * 0.1, y + cell * 0.16, cell * 0.8, cell * 0.68, cell * 0.14);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.28)';
+      var bolt = Math.max(1.2, cell * 0.055);
+      var bx = [x + cell * 0.28, x + cell * 0.72];
+      var by = y + cell * 0.5;
+      for (var b = 0; b < bx.length; b++) {
+        ctx.beginPath();
+        ctx.arc(bx[b], by, bolt, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGuardShape(cells, dir, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    var r = cell * 0.3;
+    for (var i = 0; i < cells.length; i++) {
+      var cx = cells[i][1] * cell + cell / 2;
+      var cy = cells[i][0] * cell + cell / 2;
+      var ang = Math.atan2(dir[0], dir[1]);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+      ctx.lineTo(cx + Math.cos(ang + 2.5) * r, cy + Math.sin(ang + 2.5) * r);
+      ctx.lineTo(cx + Math.cos(ang - 2.5) * r, cy + Math.sin(ang - 2.5) * r);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawCameraTag(x, y) {
+    var w = Math.max(13, cell * 0.42);
+    var h = Math.max(10, cell * 0.32);
+    ctx.fillStyle = '#ffffff';
+    rr(x + 2, y + 2, w, h, 2.5);
+    ctx.fill();
+    ctx.fillStyle = '#15161a';
+    var lens = h * 0.5;
+    ctx.beginPath();
+    ctx.arc(x + 2 + w / 2, y + 2 + h / 2, lens / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(x + 2 + w * 0.5, y + 2, w * 0.3, Math.max(1.5, h * 0.18));
+  }
+
+  function drawFrozenBorder(cells) {
+    ctx.save();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    for (var i = 0; i < cells.length; i++) {
+      ctx.strokeRect(cells[i][1] * cell + 1, cells[i][0] * cell + 1, cell - 2, cell - 2);
+    }
+    ctx.restore();
+  }
+
+  function drawMover(mv, alpha, mono) {
+    if (mv.type === 'bridge') {
+      drawBridgeCells(mv.cells, mv.lowered, mono ? '#c3c6cb' : '#8a6a45', alpha);
+    } else if (mv.type === 'platform') {
+      drawPlatformCells(mv.cells, mono ? '#c3c6cb' : '#7f8a99', alpha);
+    } else {
+      drawGuardShape(mv.cells, mv.dir || [0, 1], mono ? '#c3c6cb' : '#e0563f', alpha);
+    }
+  }
+
+  function playerPos(now) {
+    if (!anim) return { r: state.r, c: state.c };
+    var t = (now - anim.t0) / anim.dur;
+    if (t >= 1) { anim = null; return { r: state.r, c: state.c }; }
+    if (t < 0) t = 0;
+    var e = t * t * (3 - 2 * t);
+    return {
+      r: anim.fr + (anim.tr - anim.fr) * e,
+      c: anim.fc + (anim.tc - anim.fc) * e
+    };
+  }
+
+  function draw(now) {
+    var lv = L.LEVELS[state.level];
+    var w = cell * lv.grid[0].length;
+    var h = cell * lv.grid.length;
+    ctx.clearRect(0, 0, w, h);
+
+    drawTiles(lv);
+    drawExit(lv);
+    drawSight(lv, L.sightCells(state));
+
+    var movers = L.moversAt(state);
+    var i;
+
+    // next-tick ghosts of unfrozen movers
+    var ghostState = {
+      level: state.level, tick: state.tick + 1, r: state.r, c: state.c,
+      filmLeft: state.filmLeft, frozen: state.frozen, won: false, lost: false, lostReason: null
+    };
+    var ghosts = L.moversAt(ghostState);
+    for (i = 0; i < ghosts.length; i++) {
+      if (ghosts[i].frozen) continue;
+      if (ghosts[i].type === 'bridge' && !ghosts[i].lowered) continue;
+      drawMover(ghosts[i], 0.22, false);
+    }
+
+    for (i = 0; i < movers.length; i++) drawMover(movers[i], 1, movers[i].frozen);
+
+    for (i = 0; i < movers.length; i++) {
+      if (!movers[i].frozen) continue;
+      drawFrozenBorder(movers[i].cells);
+      drawCameraTag(movers[i].cells[0][1] * cell, movers[i].cells[0][0] * cell);
+    }
+
+    // player
+    var p = playerPos(now);
+    var px = p.c * cell, py = p.r * cell;
+    ctx.fillStyle = '#f2efe9';
+    rr(px + cell * 0.2, py + cell * 0.2, cell * 0.6, cell * 0.6, cell * 0.2);
+    ctx.fill();
+    ctx.fillStyle = '#15161a';
+    ctx.beginPath();
+    ctx.arc(px + cell * 0.5, py + cell * 0.5, Math.max(1.5, cell * 0.09), 0, Math.PI * 2);
+    ctx.fill();
+
+    // viewfinder
+    if (shootMode && hover) {
+      var vx = (hover.c - 1) * cell;
+      var vy = (hover.r - 1) * cell;
+      var vs = cell * 3;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,.06)';
+      ctx.fillRect(vx, vy, vs, vs);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.strokeRect(vx + 1, vy + 1, vs - 2, vs - 2);
+      // corner ticks
+      ctx.lineWidth = 3;
+      var t = Math.min(cell * 0.3, 14);
+      var corners = [
+        [vx, vy, 1, 1], [vx + vs, vy, -1, 1],
+        [vx, vy + vs, 1, -1], [vx + vs, vy + vs, -1, -1]
+      ];
+      for (i = 0; i < corners.length; i++) {
+        var cx0 = corners[i][0], cy0 = corners[i][1], sx = corners[i][2], sy = corners[i][3];
+        ctx.beginPath();
+        ctx.moveTo(cx0 + sx * t, cy0);
+        ctx.lineTo(cx0, cy0);
+        ctx.lineTo(cx0, cy0 + sy * t);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // flash
+    var ft = now - flashT0;
+    if (ft >= 0 && ft < 120) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * (1 - ft / 120)).toFixed(3) + ')';
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  function loop(now) {
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------------------------------------------------------------- boot
+  buildDots();
+  updateHud();
+  resize();
+  requestAnimationFrame(function () { resize(); });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
