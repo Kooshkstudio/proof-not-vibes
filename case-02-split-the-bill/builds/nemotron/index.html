@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bill Splitter</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 400px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  input { width: 100%; padding: 8px; font-size: 1rem; margin-top: 4px; box-sizing: border-box; }
+  button { margin-top: 1.5rem; padding: 10px 16px; font-size: 1rem; cursor: pointer; }
+  .result { margin-top: 1.5rem; padding: 1rem; background: #f4f4f4; border-radius: 8px; font-size: 1.25rem; text-align: center; }
+  .result.hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>Bill Splitter</h1>
+<label>Bill total ($)</label>
+<input type="number" id="total" step="0.01" min="0" placeholder="0.00">
+
+<label>Tip percentage (%)</label>
+<input type="number" id="tip" step="0.01" min="0" placeholder="0">
+
+<label>Number of people</label>
+<input type="number" id="people" step="1" min="1" placeholder="1">
+
+<button id="calc">Calculate</button>
+
+<div id="result" class="result hidden">
+  Each person pays: <span id="amount">$0.00</span>
+</div>
+
+<script src="logic.js"></script>
+<script>
+  const totalInput = document.getElementById('total');
+  const tipInput = document.getElementById('tip');
+  const peopleInput = document.getElementById('people');
+  const calcBtn = document.getElementById('calc');
+  const resultEl = document.getElementById('result');
+  const amountEl = document.getElementById('amount');
+
+  calcBtn.addEventListener('click', () => {
+    const total = parseFloat(totalInput.value) || 0;
+    const tip = parseFloat(tipInput.value) || 0;
+    const people = parseInt(peopleInput.value, 10) || 1;
+
+    const each = splitBill(total, tip, people);
+    amountEl.textContent = '$' + each.toFixed(2);
+    resultEl.classList.remove('hidden');
+  });
+</script>
+</body>
+</html>

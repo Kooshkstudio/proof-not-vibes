@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Splitter</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f4f5f7;
+      color: #1a1a1a;
+    }
+    main {
+      width: min(92vw, 380px);
+      background: #fff;
+      padding: 2rem;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 1.5rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+    input {
+      width: 100%;
+      padding: 0.6rem 0.7rem;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      border: 1px solid #cfd4dc;
+      border-radius: 8px;
+    }
+    input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+    button {
+      width: 100%;
+      padding: 0.7rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: #2563eb;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    #result {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      min-height: 1.5rem;
+    }
+    #result.error { font-size: 0.9rem; font-weight: 500; background: #fef2f2; color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Split the Bill</h1>
+    <label for="total">Bill total ($)</label>
+    <input id="total" type="number" min="0" step="0.01" placeholder="100" />
+
+    <label for="tip">Tip (%)</label>
+    <input id="tip" type="number" min="0" step="1" placeholder="15" />
+
+    <label for="people">People</label>
+    <input id="people" type="number" min="1" step="1" placeholder="4" />
+
+    <button id="calc">Calculate</button>
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+  <script src="logic.js"></script>
+  <script>
+    (function () {
+      var totalEl = document.getElementById("total");
+      var tipEl = document.getElementById("tip");
+      var peopleEl = document.getElementById("people");
+      var resultEl = document.getElementById("result");
+
+      function calculate() {
+        resultEl.classList.remove("error");
+        try {
+          var total = parseFloat(totalEl.value);
+          var tip = tipEl.value === "" ? 0 : parseFloat(tipEl.value);
+          var people = parseInt(peopleEl.value, 10);
+
+          if (isNaN(total) || isNaN(tip) || isNaN(people)) {
+            throw new TypeError("Please fill in all fields.");
+          }
+
+          var shares = splitBill(total, tip, people);
+          var cents = shares.map(function (s) { return Math.round(s * 100); });
+          var min = Math.min.apply(null, cents);
+          var max = Math.max.apply(null, cents);
+          var totalCents = cents.reduce(function (a, b) { return a + b; }, 0);
+
+          if (min === max) {
+            resultEl.textContent = "Each person pays $" + (min / 100).toFixed(2);
+          } else {
+            var highCount = cents.filter(function (c) { return c === max; }).length;
+            var lowCount = people - highCount;
+            resultEl.textContent =
+              highCount + (highCount === 1 ? " person pays " : " people pay ") +
+              "$" + (max / 100).toFixed(2) + ", " +
+              lowCount + (lowCount === 1 ? " pays " : " pay ") +
+              "$" + (min / 100).toFixed(2) +
+              " (total $" + (totalCents / 100).toFixed(2) + ")";
+          }
+        } catch (err) {
+          resultEl.classList.add("error");
+          resultEl.textContent = err.message;
+        }
+      }
+
+      document.getElementById("calc").addEventListener("click", calculate);
+      [totalEl, tipEl, peopleEl].forEach(function (el) {
+        el.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") calculate();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

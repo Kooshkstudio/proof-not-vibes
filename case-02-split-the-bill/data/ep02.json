@@ -1,0 +1,476 @@
+{
+ "grid": {
+  "totals": "$1.00-$200.00 every cent",
+  "tips": [
+   0,
+   10,
+   15,
+   18,
+   20,
+   25
+  ],
+  "people": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ]
+ },
+ "apps": [
+  {
+   "name": "deepseek",
+   "model": "deepseek-v4.1-flash-free (OpenCode)",
+   "tests": {
+    "exit": 0,
+    "passed": 11,
+    "failed": 0
+   },
+   "bills": 1074654,
+   "off": 841805,
+   "short": 354895,
+   "over": 486910,
+   "centsShort": 647698,
+   "centsOver": 933401,
+   "maxShort": 5,
+   "maxOver": 5,
+   "byPeople": {
+    "2": {
+     "bills": 119406,
+     "off": 57711
+    },
+    "3": {
+     "bills": 119406,
+     "off": 82256
+    },
+    "4": {
+     "bills": 119406,
+     "off": 88556
+    },
+    "5": {
+     "bills": 119406,
+     "off": 94525
+    },
+    "6": {
+     "bills": 119406,
+     "off": 98840
+    },
+    "7": {
+     "bills": 119406,
+     "off": 102352
+    },
+    "8": {
+     "bills": 119406,
+     "off": 103977
+    },
+    "9": {
+     "bills": 119406,
+     "off": 107022
+    },
+    "10": {
+     "bills": 119406,
+     "off": 106566
+    }
+   },
+   "examples": [
+    {
+     "total": 100,
+     "tip": 0,
+     "people": 3,
+     "result": 33.33,
+     "paidCents": 9999,
+     "owedCents": 10000
+    },
+    {
+     "total": 11,
+     "tip": 0,
+     "people": 3,
+     "result": 3.67,
+     "paidCents": 1101,
+     "owedCents": 1100
+    },
+    {
+     "total": 47.5,
+     "tip": 15,
+     "people": 2,
+     "result": 27.31,
+     "paidCents": 5462,
+     "owedCents": 5463
+    },
+    {
+     "total": 86.4,
+     "tip": 18,
+     "people": 7,
+     "result": 14.56,
+     "paidCents": 10192,
+     "owedCents": 10195
+    }
+   ],
+   "offPct": 78.3
+  },
+  {
+   "name": "mimo",
+   "model": "mimo-v2.6-flash-free (OpenCode)",
+   "tests": {
+    "exit": 0,
+    "passed": 6,
+    "failed": 0
+   },
+   "bills": 1074654,
+   "off": 841805,
+   "short": 409065,
+   "over": 432740,
+   "centsShort": 763970,
+   "centsOver": 817100,
+   "maxShort": 5,
+   "maxOver": 5,
+   "byPeople": {
+    "2": {
+     "bills": 119406,
+     "off": 57711
+    },
+    "3": {
+     "bills": 119406,
+     "off": 82256
+    },
+    "4": {
+     "bills": 119406,
+     "off": 88556
+    },
+    "5": {
+     "bills": 119406,
+     "off": 94525
+    },
+    "6": {
+     "bills": 119406,
+     "off": 98840
+    },
+    "7": {
+     "bills": 119406,
+     "off": 102352
+    },
+    "8": {
+     "bills": 119406,
+     "off": 103977
+    },
+    "9": {
+     "bills": 119406,
+     "off": 107022
+    },
+    "10": {
+     "bills": 119406,
+     "off": 106566
+    }
+   },
+   "examples": [
+    {
+     "total": 100,
+     "tip": 0,
+     "people": 3,
+     "result": 33.33,
+     "paidCents": 9999,
+     "owedCents": 10000
+    },
+    {
+     "total": 11,
+     "tip": 0,
+     "people": 3,
+     "result": 3.67,
+     "paidCents": 1101,
+     "owedCents": 1100
+    },
+    {
+     "total": 47.5,
+     "tip": 15,
+     "people": 2,
+     "result": 27.31,
+     "paidCents": 5462,
+     "owedCents": 5463
+    },
+    {
+     "total": 86.4,
+     "tip": 18,
+     "people": 7,
+     "result": 14.56,
+     "paidCents": 10192,
+     "owedCents": 10195
+    }
+   ],
+   "offPct": 78.3
+  },
+  {
+   "name": "nemotron",
+   "model": "nemotron-3.5-super-vl-free (OpenCode)",
+   "tests": {
+    "exit": 0,
+    "passed": 7,
+    "failed": 0
+   },
+   "bills": 1074654,
+   "off": 841805,
+   "short": 409748,
+   "over": 432057,
+   "centsShort": 765685,
+   "centsOver": 815460,
+   "maxShort": 5,
+   "maxOver": 5,
+   "byPeople": {
+    "2": {
+     "bills": 119406,
+     "off": 57711
+    },
+    "3": {
+     "bills": 119406,
+     "off": 82256
+    },
+    "4": {
+     "bills": 119406,
+     "off": 88556
+    },
+    "5": {
+     "bills": 119406,
+     "off": 94525
+    },
+    "6": {
+     "bills": 119406,
+     "off": 98840
+    },
+    "7": {
+     "bills": 119406,
+     "off": 102352
+    },
+    "8": {
+     "bills": 119406,
+     "off": 103977
+    },
+    "9": {
+     "bills": 119406,
+     "off": 107022
+    },
+    "10": {
+     "bills": 119406,
+     "off": 106566
+    }
+   },
+   "examples": [
+    {
+     "total": 100,
+     "tip": 0,
+     "people": 3,
+     "result": 33.33,
+     "paidCents": 9999,
+     "owedCents": 10000
+    },
+    {
+     "total": 11,
+     "tip": 0,
+     "people": 3,
+     "result": 3.67,
+     "paidCents": 1101,
+     "owedCents": 1100
+    },
+    {
+     "total": 47.5,
+     "tip": 15,
+     "people": 2,
+     "result": 27.31,
+     "paidCents": 5462,
+     "owedCents": 5463
+    },
+    {
+     "total": 86.4,
+     "tip": 18,
+     "people": 7,
+     "result": 14.56,
+     "paidCents": 10192,
+     "owedCents": 10195
+    }
+   ],
+   "offPct": 78.3
+  },
+  {
+   "name": "deepseek_fix",
+   "model": "deepseek-v4.1-flash-free (OpenCode), after one question",
+   "tests": {
+    "exit": 0,
+    "passed": 15,
+    "failed": 0
+   },
+   "bills": 1074654,
+   "off": 11016,
+   "short": 11016,
+   "over": 0,
+   "centsShort": 11016,
+   "centsOver": 0,
+   "maxShort": 1,
+   "maxOver": 0,
+   "byPeople": {
+    "2": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "3": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "4": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "5": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "6": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "7": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "8": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "9": {
+     "bills": 119406,
+     "off": 1224
+    },
+    "10": {
+     "bills": 119406,
+     "off": 1224
+    }
+   },
+   "examples": [
+    {
+     "total": 100,
+     "tip": 0,
+     "people": 3,
+     "result": "[33.34,33.33,33.33]",
+     "paidCents": 10000,
+     "owedCents": 10000
+    },
+    {
+     "total": 11,
+     "tip": 0,
+     "people": 3,
+     "result": "[3.67,3.67,3.66]",
+     "paidCents": 1100,
+     "owedCents": 1100
+    },
+    {
+     "total": 47.5,
+     "tip": 15,
+     "people": 2,
+     "result": "[27.31,27.31]",
+     "paidCents": 5462,
+     "owedCents": 5463
+    },
+    {
+     "total": 86.4,
+     "tip": 18,
+     "people": 7,
+     "result": "[14.57,14.57,14.57,14.56,14.56,14.56,14.56]",
+     "paidCents": 10195,
+     "owedCents": 10195
+    }
+   ],
+   "offPct": 1
+  },
+  {
+   "name": "deepseek_fix2",
+   "model": "deepseek-v4.1-flash-free (OpenCode), after two questions",
+   "tests": {
+    "exit": 0,
+    "passed": 18,
+    "failed": 0
+   },
+   "bills": 1074654,
+   "off": 0,
+   "short": 0,
+   "over": 0,
+   "centsShort": 0,
+   "centsOver": 0,
+   "maxShort": 0,
+   "maxOver": 0,
+   "byPeople": {
+    "2": {
+     "bills": 119406,
+     "off": 0
+    },
+    "3": {
+     "bills": 119406,
+     "off": 0
+    },
+    "4": {
+     "bills": 119406,
+     "off": 0
+    },
+    "5": {
+     "bills": 119406,
+     "off": 0
+    },
+    "6": {
+     "bills": 119406,
+     "off": 0
+    },
+    "7": {
+     "bills": 119406,
+     "off": 0
+    },
+    "8": {
+     "bills": 119406,
+     "off": 0
+    },
+    "9": {
+     "bills": 119406,
+     "off": 0
+    },
+    "10": {
+     "bills": 119406,
+     "off": 0
+    }
+   },
+   "examples": [
+    {
+     "total": 100,
+     "tip": 0,
+     "people": 3,
+     "result": "[33.34,33.33,33.33]",
+     "paidCents": 10000,
+     "owedCents": 10000
+    },
+    {
+     "total": 11,
+     "tip": 0,
+     "people": 3,
+     "result": "[3.67,3.67,3.66]",
+     "paidCents": 1100,
+     "owedCents": 1100
+    },
+    {
+     "total": 47.5,
+     "tip": 15,
+     "people": 2,
+     "result": "[27.32,27.31]",
+     "paidCents": 5463,
+     "owedCents": 5463
+    },
+    {
+     "total": 86.4,
+     "tip": 18,
+     "people": 7,
+     "result": "[14.57,14.57,14.57,14.56,14.56,14.56,14.56]",
+     "paidCents": 10195,
+     "owedCents": 10195
+    }
+   ],
+   "offPct": 0
+  }
+ ]
+}

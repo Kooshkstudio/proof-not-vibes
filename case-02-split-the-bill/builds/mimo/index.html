@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Splitter</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding-top: 10vh;
+    background: #f5f5f5;
+  }
+  .card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    width: 300px;
+  }
+  h1 { font-size: 1.4rem; margin-top: 0; }
+  label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
+  input {
+    width: 100%;
+    padding: .5rem;
+    box-sizing: border-box;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  #result {
+    margin-top: 1.5rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    text-align: center;
+    color: #2b7a2b;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Bill Splitter</h1>
+  <label for="total">Bill total ($)</label>
+  <input type="number" id="total" min="0" step="0.01" value="100">
+  <label for="tip">Tip (%)</label>
+  <input type="number" id="tip" min="0" step="1" value="15">
+  <label for="people">People</label>
+  <input type="number" id="people" min="1" step="1" value="2">
+  <div id="result"></div>
+</div>
+<script src="logic.js"></script>
+<script>
+  const total = document.getElementById("total");
+  const tip = document.getElementById("tip");
+  const people = document.getElementById("people");
+  const result = document.getElementById("result");
+
+  function update() {
+    const t = parseFloat(total.value);
+    const p = parseFloat(tip.value);
+    const n = parseInt(people.value, 10);
+    if (isNaN(t) || isNaN(p) || isNaN(n) || n < 1) {
+      result.textContent = "Enter valid values";
+      return;
+    }
+    result.textContent = "$" + splitBill(t, p, n).toFixed(2) + " each";
+  }
+
+  [total, tip, people].forEach(el => el.addEventListener("input", update));
+  update();
+</script>
+</body>
+</html>
